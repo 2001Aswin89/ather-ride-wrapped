@@ -1,36 +1,25 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ride Wrapped 2026: a concept for Ather
 
-## Getting Started
+**The idea:** every Ather owner gets their year as a story they want to share, and every share ends with a friend working out their own savings and booking a test ride.
 
-First, run the development server:
+A rough working prototype for RIOO's Round 2 (Q2). Sample data, not affiliated with Ather Energy.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## How it works (user's side)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. The owner gets a notification: "Your 2026 Ride Wrapped is ready."
+2. They tap through six cards: kilometres, petrol money saved, CO₂ avoided, longest ride, favourite mode and riding hour.
+3. They get a rider persona from their habits (e.g. Sunrise Commuter, Warp Chaser).
+4. One tap shares a card to Instagram or WhatsApp, with a link.
+5. A friend opens the link, sets their daily ride, sees their yearly savings and books a test ride.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm install` and `npm run dev`, then open http://localhost:3000 (best in a phone-sized window). On a laptop, "Try other ride data" changes the sample.
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+Next.js 16 (App Router) on Vercel · GSAP for the story motion · `next/og` draws the share cards on the server (`/api/card`, 1080×1920 story and 1200×630 link preview) · the share link carries the stats, so the prototype needs no database. In production: an Ather app deep link with a signed token for real ride data, Supabase for referral tracking, GA4 for opens, shares and test-ride clicks.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Estimates used
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Petrol ₹111/L (Bengaluru, Dec 2026), a 45 km/L petrol scooter, home charging ₹0.25/km, 2.31 kg CO₂ per litre of petrol. Shown in the UI and editable on the friend's calculator.
