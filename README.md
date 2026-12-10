@@ -20,6 +20,14 @@ A rough working prototype for RIOO's Round 2 (Q2). Sample data, not affiliated w
 
 Next.js 16 (App Router) on Vercel · GSAP for the story motion · `next/og` draws the share cards on the server (`/api/card`, 1080×1920 story and 1200×630 link preview) · the share link carries the stats, so the prototype needs no database. In production: an Ather app deep link with a signed token for real ride data, Supabase for referral tracking, GA4 for opens, shares and test-ride clicks.
 
+## Build estimate
+
+About 10 working days for one developer: 2 for the data endpoint and signed links with Ather's app team, 4 for the story and share cards, 2 for the friend page and the test-ride handoff to Ather's booking system, 2 for analytics, load testing and polish. The rough version here took about a day.
+
+## What Ather gets
+
+Free reach at year-end, when feeds are full of Wrapped posts; a test-ride lead behind every share; and a funnel to measure per city: shares → link opens → test rides booked.
+
 ## Estimates used
 
 Petrol ₹111/L (Bengaluru, Dec 2026), a 45 km/L petrol scooter, home charging ₹0.25/km, 2.31 kg CO₂ per litre of petrol. Shown in the UI and editable on the friend's calculator.

@@ -32,6 +32,14 @@ export function Wrapped() {
           <li><b className="text-white">4.</b> Shares a card to Instagram or WhatsApp.</li>
           <li><b className="text-white">5.</b> A friend opens it, sees what they&apos;d save, books a test ride.</li>
         </ol>
+        <div className="mt-6 rounded-2xl border border-line p-4">
+          <p className="text-xs font-medium tracking-[0.15em] text-lime uppercase">What Ather gets</p>
+          <ul className="mt-2 space-y-1.5 text-sm text-mist">
+            <li><b className="text-white">Free reach:</b> owners post it themselves, at year-end when feeds are full of Wrapped.</li>
+            <li><b className="text-white">Warm leads:</b> each share opens a savings calculator with a test-ride button.</li>
+            <li><b className="text-white">Measurable:</b> shares → link opens → test rides, per city.</li>
+          </ul>
+        </div>
         <DataPanel data={data} onChange={(d) => { setData(d); setRun((n) => n + 1); setOpen(true); }} />
         <p className="mt-6 text-xs text-mist">Prototype with sample data. Not affiliated with Ather Energy.</p>
       </aside>
