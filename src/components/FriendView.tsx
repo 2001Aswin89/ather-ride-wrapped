@@ -4,12 +4,17 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { Milestone } from "./Milestone";
 import { ASSUME, inr, num, persona, savings, type RideYear } from "@/lib/ride";
 
 gsap.registerPlugin(useGSAP);
 
 const CITIES = ["Bengaluru", "Chennai", "Hyderabad", "Kochi", "Mumbai", "Pune", "Delhi NCR", "Other"];
 
+/*
+  The page a friend opens from WhatsApp: a light road-paint page, the owner's milestone at the top,
+  the savings calculator on highway-sign green, and the test-ride button in milestone yellow.
+*/
 export function FriendView({ r, code }: { r: RideYear; code: string }) {
   const root = useRef<HTMLDivElement>(null);
   const [daily, setDaily] = useState(25);
@@ -20,94 +25,96 @@ export function FriendView({ r, code }: { r: RideYear; code: string }) {
   const yours = savings(daily * 365, { ...ASSUME, petrolPerLitre: price });
   const p = persona(r);
 
+  // the page's one moment of motion: the milestone rises into place
   useGSAP(
     () => {
-      gsap.from("[data-in]", { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: "expo.out" });
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.from("[data-stone]", { y: 60, scaleY: 0.92, transformOrigin: "50% 100%", duration: 1, delay: 0.15, ease: "back.out(1.5)" });
     },
     { scope: root },
   );
 
   return (
-    <main ref={root} className="mx-auto max-w-md px-5 py-10">
-      <p data-in className="text-sm tracking-[0.2em] text-lime uppercase">Ride Wrapped 2026</p>
-      <h1 data-in className="mt-3 text-3xl leading-tight font-bold">
-        {r.name} rode <span className="text-lime">{num(r.km)} km</span> on an Ather this year and kept{" "}
-        <span className="text-lime">{inr(theirs.rupees)}</span> of petrol money.
-      </h1>
-      <p data-in className="mt-3 text-mist">
-        {r.name} is a <b className="text-white">{p.title}</b>. {p.line}
-      </p>
+    <div className="min-h-svh bg-paint text-asphalt [color-scheme:light]">
+      <main ref={root} className="mx-auto max-w-md px-6 pt-10 pb-12">
+        <Milestone name={r.name} km={num(r.km)} size={132} outlined />
+        <h1 className="sign mt-8 text-[46px] leading-[1.02]">
+          {r.name} rode {num(r.km)} km on an Ather this year and kept {inr(theirs.rupees)} of petrol money.
+        </h1>
+        <p className="mt-4 text-[18px] leading-snug text-slate">
+          {r.name} is a <b className="font-bold text-asphalt">{p.title}</b>. {p.line}
+        </p>
 
-      <section data-in className="card-bg mt-8 rounded-3xl border border-line p-6" style={{ "--glow": "#facc15", "--glow2": "#2dd4bf" } as React.CSSProperties}>
-        <h2 className="text-xl font-semibold">What would you save?</h2>
-        <label className="mt-5 block text-sm text-mist">
-          Your daily ride: <b className="text-white tabular-nums">{daily} km</b>
-          <input type="range" min={5} max={80} step={1} value={daily} onChange={(e) => setDaily(Number(e.target.value))} className="mt-3 w-full" />
-        </label>
-        <div className="mt-6">
-          <p className="text-sm text-mist">In a year you&apos;d keep about</p>
-          <p className="text-6xl font-bold tabular-nums text-lime">{inr(yours.rupees)}</p>
-          <p className="mt-2 text-sm text-mist">
-            {inr(yours.rupees / 12)} a month · {num(yours.litres)} litres of petrol · {num(yours.co2)} kg CO₂ not made
+        <section className="mt-9 rounded-[10px] bg-sign p-6 text-paint">
+          <h2 className="sign text-[36px]">What would you save?</h2>
+          <label className="mt-5 block text-[17px]">
+            You ride <b className="font-bold tabular-nums">{daily} km</b> a day
+            <input type="range" min={5} max={80} step={1} value={daily} onChange={(e) => setDaily(Number(e.target.value))} className="mt-3 w-full" />
+          </label>
+          <p className="mt-6 text-[17px]">In a year you&apos;d keep about</p>
+          <p className="sign mt-2 text-[92px] tabular-nums">{inr(yours.rupees)}</p>
+          <p className="mt-3 text-[16px] leading-snug text-[#cfe3d8]">
+            That&apos;s {inr(yours.rupees / 12)} a month, {num(yours.litres)} litres of petrol you don&apos;t buy and {num(yours.co2)} kg of CO<sub className="text-[0.7em]">2</sub> you don&apos;t put out.
           </p>
-        </div>
-        <details className="mt-4 text-xs text-mist">
-          <summary className="cursor-pointer">How this is worked out</summary>
-          <p className="mt-2">
-            Petrol at{" "}
-            <input type="number" min={80} max={150} value={price} onChange={(e) => setPrice(Number(e.target.value) || ASSUME.petrolPerLitre)} className="w-16 rounded border border-line bg-panel px-1 text-white" aria-label="Petrol price per litre" />{" "}
-            ₹/L, a {ASSUME.scooterKmPerLitre} km/L petrol scooter, home charging at ₹{ASSUME.evCostPerKm}/km, {ASSUME.co2PerLitre} kg CO₂ per litre. An estimate, not a quote.
-          </p>
-        </details>
-      </section>
-
-      <section data-in className="mt-6 rounded-3xl border border-line bg-panel/60 p-6" aria-live="polite">
-        {step === "calc" ? (
-          <>
-            <h2 className="text-xl font-semibold">Feel it before you decide</h2>
-            <p className="mt-1 text-sm text-mist">A free test ride near you, about 20 minutes.</p>
-            <button onClick={() => setStep("book")} className="mt-5 w-full rounded-full bg-lime py-3.5 font-semibold text-night active:scale-[0.98]">
-              Book a free test ride
-            </button>
-          </>
-        ) : step === "book" ? (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setStep("done");
-            }}
-          >
-            <h2 className="text-xl font-semibold">Where should we bring it?</h2>
-            <label className="mt-4 block text-sm text-mist">
-              City
-              <select value={city} onChange={(e) => setCity(e.target.value)} className="mt-1 w-full rounded-xl border border-line bg-night px-3 py-2.5 text-white">
-                {CITIES.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-            </label>
-            <button className="mt-5 w-full rounded-full bg-lime py-3.5 font-semibold text-night">Request my test ride</button>
-            <p className="mt-3 text-xs text-mist">Prototype: no details are collected or sent.</p>
-          </form>
-        ) : (
-          <>
-            <h2 className="text-xl font-semibold">You&apos;re on the list</h2>
-            <p className="mt-2 text-sm text-mist">
-              In the live campaign, the {city} experience centre confirms a slot on WhatsApp, and {r.name} gets referral credit when you ride. (Prototype: nothing was sent.)
+          <details className="mt-5 text-[15px] text-[#cfe3d8]">
+            <summary className="cursor-pointer text-paint">How this is worked out</summary>
+            <p className="mt-2 leading-snug">
+              Petrol at ₹
+              <input type="number" min={80} max={150} value={price} onChange={(e) => setPrice(Number(e.target.value) || ASSUME.petrolPerLitre)} className="mx-1 w-16 rounded-md bg-paint px-1.5 text-asphalt" aria-label="Petrol price per litre, in rupees" />
+              a litre, a {ASSUME.scooterKmPerLitre} km/l petrol scooter, home charging at about {Math.round(ASSUME.evCostPerKm * 100)} paise a kilometre, and {ASSUME.co2PerLitre} kg of CO
+              <sub className="text-[0.7em]">2</sub> per litre burned. An estimate, not a quote.
             </p>
-          </>
-        )}
-      </section>
+          </details>
+        </section>
 
-      <div data-in className="mt-8 flex items-center justify-between text-sm">
-        <a href={`/api/card?c=${code}`} target="_blank" rel="noreferrer" className="text-mist underline-offset-4 hover:text-white hover:underline">
-          See {r.name}&apos;s card
-        </a>
-        <Link href="/" className="text-mist underline-offset-4 hover:text-white hover:underline">
-          Own an Ather? See yours →
-        </Link>
-      </div>
-      <p className="mt-10 text-center text-xs text-mist">Concept prototype for a campaign pitch. Not affiliated with Ather Energy.</p>
-    </main>
+        <section className="mt-10" aria-live="polite">
+          {step === "calc" ? (
+            <>
+              <h2 className="sign text-[36px]">Feel it before you decide</h2>
+              <p className="mt-2 text-[17px] text-slate">A free test ride near you takes about 20 minutes.</p>
+              <button onClick={() => setStep("book")} className="mt-5 w-full rounded-lg bg-cap py-4 text-[18px] font-medium text-asphalt active:translate-y-px">
+                Book a free test ride
+              </button>
+            </>
+          ) : step === "book" ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setStep("done");
+              }}
+            >
+              <h2 className="sign text-[36px]">Where should we bring it?</h2>
+              <label className="mt-4 block text-[16px] text-slate">
+                City
+                <select value={city} onChange={(e) => setCity(e.target.value)} className="mt-1 w-full rounded-md border-2 border-asphalt bg-white px-3 py-2.5 text-[17px] text-asphalt">
+                  {CITIES.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+              <button className="mt-5 w-full rounded-lg bg-cap py-4 text-[18px] font-medium text-asphalt">Request my test ride</button>
+              <p className="mt-3 text-[14px] text-slate">This is a prototype: nothing you enter is collected or sent.</p>
+            </form>
+          ) : (
+            <>
+              <h2 className="sign text-[36px]">Test ride requested</h2>
+              <p className="mt-2 text-[17px] leading-snug text-slate">
+                In the live campaign, the {city} experience centre would confirm a slot on WhatsApp, and {r.name} would get referral credit when you ride. In this prototype, nothing was sent.
+              </p>
+            </>
+          )}
+        </section>
+
+        <div className="mt-10 flex flex-wrap justify-between gap-3 border-t-2 border-asphalt pt-5 text-[16px] font-medium">
+          <a href={`/api/card?c=${code}`} target="_blank" rel="noreferrer" className="underline decoration-2 underline-offset-4">
+            See {r.name}&apos;s card
+          </a>
+          <Link href="/" className="underline decoration-2 underline-offset-4">
+            Own an Ather? See your Wrapped
+          </Link>
+        </div>
+        <p className="mt-8 text-[14px] text-slate">A concept prototype for a campaign pitch. Not affiliated with Ather Energy.</p>
+      </main>
+    </div>
   );
 }

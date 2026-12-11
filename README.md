@@ -20,6 +20,10 @@ A rough working prototype for RIOO's Round 2 (Q2). Sample data, not affiliated w
 
 Next.js 16 (App Router) on Vercel · GSAP for the story motion · `next/og` draws the share cards on the server (`/api/card`, 1080×1920 story and 1200×630 link preview) · the share link carries the stats, so the prototype needs no database. In production: an Ather app deep link with a signed token for real ride data, Supabase for referral tracking, GA4 for opens, shares and test-ride clicks.
 
+## Look
+
+"Milestones": the year told in the language of Indian roads. Flat fields of asphalt, road-paint white, highway-sign green, signboard blue and the yellow cap of a highway milestone, which is also the hero of the kilometre card and the share image. Type is Khand (Indian Type Foundry) for numbers and headlines and Mukta (Ek Type) for text, both self-hosted (SIL OFL) and both with a real ₹ glyph.
+
 ## Build estimate
 
 About 10 working days for one developer: 2 for the data endpoint and signed links with Ather's app team, 4 for the story and share cards, 2 for the friend page and the test-ride handoff to Ather's booking system, 2 for analytics, load testing and polish. The rough version here took about a day.

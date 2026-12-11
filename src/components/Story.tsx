@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { Milestone } from "./Milestone";
 import { ASSUME, encode, hourLabel, inr, num, persona, savings, type RideYear } from "@/lib/ride";
 
 gsap.registerPlugin(useGSAP);
@@ -10,118 +11,128 @@ gsap.registerPlugin(useGSAP);
 const DURATION = 5.5; // seconds per card, like Instagram Stories
 const BLR_DELHI_KM = 2150; // approximate road distance, for the "that's like..." line
 
-type Card = { key: string; glow: string; glow2: string; body: React.ReactNode };
+/* Each card is one flat field of colour, like a painted sign. `quiet` is the muted text colour on that field. */
+const FIELDS = {
+  cap: "bg-cap text-asphalt [--quiet:#4a3a00]",
+  asphalt: "bg-asphalt text-paint [--quiet:var(--color-dust)]",
+  sign: "bg-sign text-paint [--quiet:#cfe3d8]",
+  board: "bg-board text-paint [--quiet:#d3dcf0]",
+  paint: "bg-paint text-asphalt [--quiet:var(--color-slate)]",
+} as const;
+
+type Card = { key: string; field: keyof typeof FIELDS; body: React.ReactNode };
+
+const Co2 = () => (
+  <>
+    CO<sub className="text-[0.7em]">2</sub>
+  </>
+);
 
 function cards(r: RideYear): Card[] {
   const s = savings(r.km);
   const p = persona(r);
+  const lead = "text-[22px] leading-snug font-medium";
+  const note = "mt-6 max-w-[30ch] text-[14px] leading-snug text-(--quiet)";
   return [
     {
       key: "intro",
-      glow: "#c6f432",
-      glow2: "#2dd4bf",
+      field: "cap",
       body: (
         <>
-          <p data-anim className="text-sm tracking-[0.2em] text-lime uppercase">Ride Wrapped</p>
-          <h2 data-anim className="mt-3 text-5xl leading-[1.02] font-bold">2026,<br />ridden.</h2>
-          <p data-anim className="mt-5 text-lg text-mist">{r.name}, here&apos;s your year on two electric wheels.</p>
+          <h2 className="sign text-[128px] font-bold">
+            2026,
+            <br />
+            ridden.
+          </h2>
+          <p className="mt-6 max-w-[22ch] text-[22px] leading-snug">{r.name}, this is your year on two electric wheels.</p>
         </>
       ),
     },
     {
       key: "km",
-      glow: "#38bdf8",
-      glow2: "#c6f432",
+      field: "asphalt",
       body: (
         <>
-          <p data-anim className="text-lg text-mist">This year you rode</p>
-          <p data-anim className="mt-2 text-7xl font-bold tabular-nums">
-            <span data-count={r.km} data-fmt="num">0</span>
-            <span className="ml-2 text-3xl text-lime">km</span>
-          </p>
-          <p data-anim className="mt-5 text-lg">
-            That&apos;s about <b className="text-lime">{(r.km / BLR_DELHI_KM).toFixed(1)}×</b> Bengaluru to Delhi, across <b>{num(r.rides)}</b> rides.
+          <Milestone name={r.name} km={<span data-count={r.km}>0</span>} size={248} />
+          <p className="mt-7 max-w-[24ch] text-[20px] leading-snug">
+            That&apos;s Bengaluru to Delhi {(r.km / BLR_DELHI_KM).toFixed(1)} times over, in {num(r.rides)} rides.
           </p>
         </>
       ),
     },
     {
       key: "money",
-      glow: "#facc15",
-      glow2: "#22c55e",
+      field: "sign",
       body: (
         <>
-          <p data-anim className="text-lg text-mist">Petrol money you kept</p>
-          <p data-anim className="mt-2 text-7xl font-bold tabular-nums text-lime">
+          <p className={lead}>Petrol money you kept</p>
+          <p className="sign mt-3 text-[104px]">
             <span data-count={Math.round(s.rupees)} data-fmt="inr">₹0</span>
           </p>
-          <p data-anim className="mt-5 text-lg">
-            <b>{num(s.litres)} litres</b> you never had to buy.
-          </p>
-          <p data-anim className="mt-6 text-xs text-mist">
-            Estimate: petrol ₹{ASSUME.petrolPerLitre}/L, a {ASSUME.scooterKmPerLitre} km/L scooter, charging ₹{ASSUME.evCostPerKm}/km.
+          <p className="mt-4 text-[20px] leading-snug">That&apos;s {num(s.litres)} litres you didn&apos;t have to buy.</p>
+          <p className={note}>
+            Worked out at ₹{ASSUME.petrolPerLitre} a litre for a {ASSUME.scooterKmPerLitre} km/l petrol scooter, minus about {Math.round(ASSUME.evCostPerKm * 100)} paise a kilometre to charge at home.
           </p>
         </>
       ),
     },
     {
       key: "co2",
-      glow: "#2dd4bf",
-      glow2: "#38bdf8",
+      field: "board",
       body: (
         <>
-          <p data-anim className="text-lg text-mist">Tailpipe CO₂ you didn&apos;t make</p>
-          <p data-anim className="mt-2 text-7xl font-bold tabular-nums">
-            <span data-count={Math.round(s.co2)} data-fmt="num">0</span>
-            <span className="ml-2 text-3xl text-lime">kg</span>
+          <p className={lead}>
+            Tailpipe <Co2 /> you didn&apos;t put out
           </p>
-          <p data-anim className="mt-5 text-lg">Quieter mornings for everyone on your street.</p>
-          <p data-anim className="mt-6 text-xs text-mist">Estimate: {ASSUME.co2PerLitre} kg CO₂ per litre of petrol burned.</p>
+          <p className="sign mt-3 text-[120px]">
+            <span data-count={Math.round(s.co2)}>0</span>
+            <span className="ml-2 text-[52px]">kg</span>
+          </p>
+          <p className="mt-4 text-[20px] leading-snug">Quieter mornings on your street, too.</p>
+          <p className={note}>
+            A litre of petrol burned puts out about {ASSUME.co2PerLitre} kg of <Co2 />.
+          </p>
         </>
       ),
     },
     {
       key: "longest",
-      glow: "#f472b6",
-      glow2: "#c6f432",
+      field: "asphalt",
       body: (
         <>
-          <p data-anim className="text-lg text-mist">Your longest ride</p>
-          <p data-anim className="mt-2 text-7xl font-bold tabular-nums">
-            <span data-count={r.longestKm} data-fmt="num">0</span>
-            <span className="ml-2 text-3xl text-lime">km</span>
+          <p className={lead}>Your longest ride</p>
+          <p className="sign mt-3 text-[120px]">
+            <span data-count={r.longestKm}>0</span>
+            <span className="ml-2 text-[52px]">km</span>
           </p>
-          <p data-anim className="mt-5 text-2xl font-semibold">to {r.longestTo}.</p>
-          <p data-anim className="mt-2 text-lg text-mist">One charge, no fuel stop, all smiles.</p>
+          <p className="sign mt-3 text-[44px] text-cap">to {r.longestTo}</p>
+          <p className="mt-4 text-[20px] leading-snug text-(--quiet)">On one charge, with no fuel stop.</p>
         </>
       ),
     },
     {
       key: "habits",
-      glow: "#a78bfa",
-      glow2: "#38bdf8",
+      field: "paint",
       body: (
         <>
-          <p data-anim className="text-lg text-mist">Your favourite mode</p>
-          <p data-anim className="mt-1 text-6xl font-bold text-lime">{r.topMode}</p>
-          <p data-anim className="mt-2 text-lg">
-            <span data-count={r.topModeShare} data-fmt="num">0</span>% of your kilometres.
+          <p className={lead}>Your favourite mode</p>
+          <p className="sign mt-2 text-[96px]">{r.topMode}</p>
+          <p className="mt-2 text-[20px]">
+            <span data-count={r.topModeShare}>0</span>% of your kilometres
           </p>
-          <div data-anim className="my-8 h-px bg-line" />
-          <p data-anim className="text-lg text-mist">You ride most at</p>
-          <p data-anim className="mt-1 text-6xl font-bold">{hourLabel(r.topHour)}</p>
+          <p className={`${lead} mt-10`}>You ride most at</p>
+          <p className="sign mt-2 text-[96px]">{hourLabel(r.topHour)}</p>
         </>
       ),
     },
     {
       key: "persona",
-      glow: "#c6f432",
-      glow2: "#f472b6",
+      field: "cap",
       body: (
         <>
-          <p data-anim className="text-lg text-mist">{r.name}, you&apos;re a</p>
-          <h2 data-anim className="mt-2 text-5xl leading-[1.02] font-bold text-lime">{p.title}</h2>
-          <p data-anim className="mt-5 text-lg">{p.line}</p>
+          <p className={lead}>{r.name}, you&apos;re a</p>
+          <h2 className="sign mt-3 text-[104px] font-bold">{p.title}</h2>
+          <p className="mt-5 max-w-[26ch] text-[20px] leading-snug">{p.line}</p>
         </>
       ),
     },
@@ -136,23 +147,28 @@ export function Story({ data, onExit }: { data: RideYear; onExit?: () => void })
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<gsap.core.Tween | null>(null);
   const held = useRef(false);
+  const prev = useRef(-1);
 
   const go = (n: number) => setIdx((i) => Math.max(0, Math.min(last, i + n)));
 
-  // entry animation for the current card + its progress bar (auto-advance)
+  // one motion per card: it slides in from the side you're heading to. The milestone gets the one
+  // bigger moment: it rises out of the road. Numbers count up. Then the progress dash fills.
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      gsap.fromTo(q("[data-card] [data-anim]"), { y: reduce ? 0 : 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.09, ease: "expo.out" });
-      gsap.fromTo(q("[data-card]"), { scale: reduce ? 1 : 1.04 }, { scale: 1, duration: 1.2, ease: "expo.out" });
+      const dir = idx >= prev.current ? 1 : -1;
+      prev.current = idx;
+      if (!reduce) {
+        gsap.fromTo(q("[data-content]"), { xPercent: 8 * dir, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out" });
+        gsap.fromTo(q("[data-stone]"), { y: 90, scaleY: 0.92, transformOrigin: "50% 100%" }, { y: 0, scaleY: 1, duration: 1, delay: 0.1, ease: "back.out(1.5)" });
+      }
       for (const el of q("[data-count]") as HTMLElement[]) {
         const target = Number(el.dataset.count);
         const fmt = el.dataset.fmt === "inr" ? inr : num;
         const o = { v: 0 };
-        gsap.to(o, { v: target, duration: reduce ? 0 : 1.6, delay: 0.2, ease: "power3.out", onUpdate: () => (el.textContent = fmt(o.v)) });
+        gsap.to(o, { v: target, duration: reduce ? 0 : 1.4, delay: 0.15, ease: "power3.out", onUpdate: () => (el.textContent = fmt(o.v)) });
       }
-      // progress bars: earlier ones full, later ones empty, current one fills over DURATION
       q("[data-fill]").forEach((f, i) => gsap.set(f, { scaleX: i < idx ? 1 : 0 }));
       bar.current?.kill();
       bar.current = gsap.to(q(`[data-fill="${idx}"]`), {
@@ -199,60 +215,68 @@ export function Story({ data, onExit }: { data: RideYear; onExit?: () => void })
         setToast("Link copied. Paste it in WhatsApp or your Story.");
       }
     } catch {
-      /* the user closed the share sheet */
+      /* the share sheet was closed */
     }
   };
 
   const card = list[idx];
+  const isLast = idx === last;
   return (
     <div
       ref={root}
-      className="relative h-full w-full overflow-hidden select-none"
+      className={`relative h-full w-full overflow-hidden transition-colors duration-300 select-none ${FIELDS[card.field]}`}
       onPointerDown={() => hold(true)}
       onPointerUp={() => hold(false)}
       onPointerLeave={() => held.current && hold(false)}
     >
-      <div data-card key={card.key} className="card-bg absolute inset-0 flex flex-col justify-center px-8 pt-16 pb-36" style={{ "--glow": card.glow, "--glow2": card.glow2 } as React.CSSProperties}>
+      <div data-content key={card.key} className={`absolute inset-0 flex flex-col justify-end px-7 ${isLast ? "pb-48" : "pb-[max(6rem,17svh)]"} pt-20`}>
         {card.body}
       </div>
 
-      {/* progress bars */}
-      <div className="absolute inset-x-0 top-0 z-20 flex gap-1 px-3 pt-3" aria-hidden>
+      {/* progress, painted as lane dashes */}
+      <div className="absolute inset-x-0 top-0 z-20 flex gap-2 px-4 pt-4" aria-hidden>
         {list.map((c, i) => (
-          <span key={c.key} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
-            <span data-fill={i} className="block h-full origin-left scale-x-0 bg-white" />
+          <span key={c.key} className="lane">
+            <span data-fill={i} className="block h-full origin-left scale-x-0 bg-current" />
           </span>
         ))}
       </div>
-      <div className="absolute inset-x-0 top-5 z-20 flex items-center justify-between px-4 text-xs text-mist">
-        <span>Ride Wrapped · {idx + 1}/{list.length}</span>
+      <div className="absolute inset-x-0 top-8 z-20 flex items-center justify-between pr-2 pl-4 text-[15px] font-medium">
+        <span>Ride Wrapped 2026</span>
         {onExit ? (
-          <button onClick={onExit} onPointerDown={(e) => e.stopPropagation()} className="rounded-full px-2 py-1 text-base text-white/80 hover:text-white" aria-label="Close">
-            ✕
+          <button onClick={onExit} onPointerDown={(e) => e.stopPropagation()} className="grid size-10 place-items-center rounded-lg" aria-label="Close">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
+              <path d="M3 3l12 12M15 3L3 15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
           </button>
         ) : null}
       </div>
+      <p className="sr-only" aria-live="polite">
+        Card {idx + 1} of {list.length}
+      </p>
 
       {/* tap zones: left third goes back, the rest goes forward */}
-      {idx < last ? (
+      {!isLast ? (
         <>
           <button className="absolute inset-y-0 left-0 z-10 w-1/3" aria-label="Previous card" onClick={() => go(-1)} />
           <button className="absolute inset-y-0 right-0 z-10 w-2/3" aria-label="Next card" onClick={() => go(1)} />
         </>
       ) : (
-        <div className="absolute inset-x-0 bottom-0 z-20 space-y-3 px-6 pb-8" onPointerDown={(e) => e.stopPropagation()}>
-          <button onClick={share} className="w-full rounded-full bg-lime py-3.5 text-base font-semibold text-night active:scale-[0.98]">
+        <div className="absolute inset-x-0 bottom-0 z-20 px-7 pb-7" onPointerDown={(e) => e.stopPropagation()}>
+          <button onClick={share} className="w-full rounded-lg bg-asphalt py-4 text-[18px] font-medium text-paint active:translate-y-px">
             Share my Ride Wrapped
           </button>
-          <div className="flex gap-3">
-            <a href={`/api/card?c=${encode(data)}`} target="_blank" rel="noreferrer" className="flex-1 rounded-full border border-line py-3 text-center text-sm font-medium">
-              Save card
+          <div className="mt-2 flex justify-between text-[16px] font-medium">
+            <a href={`/api/card?c=${encode(data)}`} target="_blank" rel="noreferrer" className="px-1 py-3 underline decoration-2 underline-offset-4">
+              Save the card
             </a>
-            <button onClick={() => setIdx(0)} className="flex-1 rounded-full border border-line py-3 text-sm font-medium">
-              Replay
+            <button onClick={() => setIdx(0)} className="px-1 py-3 underline decoration-2 underline-offset-4">
+              Watch again
             </button>
           </div>
-          <p role="status" className="min-h-4 text-center text-xs text-mist">{toast}</p>
+          <p role="status" className="min-h-5 text-[14px]">
+            {toast}
+          </p>
         </div>
       )}
     </div>
