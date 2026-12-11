@@ -1,13 +1,97 @@
 @import "tailwindcss";
 
-/* Ride Wrapped: a concept, so a neutral look of its own (not Ather's brand). */
+/*
+  Ride Wrapped: "Milestones". The year is told in the language of Indian roads.
+  Asphalt and road paint, the yellow cap of a highway milestone, highway-sign green and
+  signboard blue. Flat fields of colour, like painted signs; no glows or gradients.
+  Type: Khand (Indian Type Foundry, condensed like road signage) for numbers and headlines,
+  Mukta (Ek Type) for text. Both from Google Fonts (SIL OFL), self-hosted. The ₹ sign lives in
+  a tiny separate file per weight, loaded only for that character.
+*/
+
+@font-face {
+  font-family: "Khand";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/khand-600.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Khand";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/khand-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Khand";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/khand-600-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Khand";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/khand-700-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Mukta";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/mukta-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Mukta";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/mukta-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Mukta";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/mukta-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Mukta";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/mukta-400-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Mukta";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/mukta-500-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+@font-face {
+  font-family: "Mukta";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/mukta-700-rupee.woff2") format("woff2");
+  unicode-range: U+20B9;
+}
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --color-night: #0b0f14;
-  --color-panel: #141b24;
-  --color-lime: #c6f432;
-  --color-mist: #9aa7b4;
-  --color-line: #253040;
+  --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-sign: "Khand", "Arial Narrow", ui-sans-serif, sans-serif;
+
+  --color-asphalt: #2f3133; /* the road */
+  --color-tarmac: #3b3e40; /* a lighter patch of road: borders, inputs on asphalt */
+  --color-paint: #f2f1ec; /* road-marking white */
+  --color-cap: #f4b400; /* the yellow cap of a national-highway milestone */
+  --color-sign: #0e6b46; /* highway direction-sign green */
+  --color-board: #1f4e9c; /* city signboard blue */
+  --color-dust: #b9bab4; /* quiet text on dark fields */
+  --color-slate: #555855; /* quiet text on light fields */
 }
 
 html {
@@ -15,27 +99,36 @@ html {
 }
 
 body {
-  background: var(--color-night);
-  color: #fff;
+  background: var(--color-asphalt);
+  color: var(--color-paint);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "lnum", "tnum";
 }
 
-/* each story card has its own background glow */
-.card-bg {
-  background:
-    radial-gradient(120% 80% at 80% 0%, color-mix(in srgb, var(--glow, #c6f432) 30%, transparent), transparent 60%),
-    radial-gradient(90% 60% at 0% 100%, color-mix(in srgb, var(--glow2, #2dd4bf) 22%, transparent), transparent 60%),
-    var(--color-night);
+/* big sign-painter numbers: condensed, tight, no extra leading */
+.sign {
+  font-family: var(--font-sign);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.005em;
+}
+
+/* the story's progress: lane dashes painted on the road */
+.lane {
+  height: 4px;
+  flex: 1;
+  background: color-mix(in srgb, currentColor 28%, transparent);
+  overflow: hidden;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-lime);
+  outline: 3px solid var(--color-cap);
   outline-offset: 2px;
 }
 
 input[type="range"] {
-  accent-color: var(--color-lime);
+  accent-color: var(--color-cap);
 }
 
 @media (prefers-reduced-motion: reduce) {
